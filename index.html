@@ -157,7 +157,7 @@ body:not(.oth) label:has(#tz),body:not(.oth) label:has(#lat),body:not(.oth) labe
 <form class="card" id="f" onsubmit="go();return false">
 <label>生年月日<input type="date" id="d" min="1900-01-01" max="2099-12-31" required></label>
 <label>出生時刻<input type="time" id="t"></label>
-<label class="chk full"><input type="checkbox" id="u"> 出生時刻がわからない（月とアセンダントは参考値になります）</label>
+<label class="chk full"><input type="checkbox" id="u"> 出生時刻がわからない（アセンダントとハウスは読めません。月は目安になります）</label>
 <label class="full" id="apw" hidden>わかる範囲の時間帯（任意・星座の境目の判定に使います）<select id="ap"><option value="">わからない</option><option value="am">午前（0〜12時）</option><option value="pm">午後（12〜24時）</option></select></label>
 <label>出生地（日本は県庁所在地、海外は主要都市の座標）<select id="pl"></select></label>
 <label>UTCとの時差（日本は 9）<input type="number" id="tz" value="9" step="any" min="-12" max="14"></label>
