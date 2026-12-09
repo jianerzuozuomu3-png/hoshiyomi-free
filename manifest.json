@@ -1,0 +1,16 @@
+{
+  "name": "星読み 無料版",
+  "short_name": "星読み",
+  "description": "ホロスコープと今日の運勢が見られる西洋占星術アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eceef6",
+  "theme_color": "#eceef6",
+  "lang": "ja",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
