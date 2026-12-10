@@ -1,5 +1,5 @@
 // 更新したときは、下の VERSION の数字を上げてください（古いキャッシュが消えます）
-const VERSION = "hoshiyomi-free-v2";
+const VERSION = "hoshiyomi-free-v3";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {

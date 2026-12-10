@@ -347,7 +347,9 @@ let rd=`<h2>3つの柱</h2><p class="note" style="margin:0 0 10px">太陽・月�
 rd+=lockHtml()+ctaHtml("あなたの出生図を、1冊の鑑定書に","全天体の読み解き・恋愛・仕事・お金・人間関係・今後12か月の流れを、PDFでお届けします。");
 let tb=ks.map(k=>`<tr><td>${g(PL[k][1])} ${PL[k][0]}</td><td><span class="bg">${g(SG[sg(k)][1])} ${SG[sg(k)][0]}</span> ${pos(P[k])}${RT[k]?" ℞":""}${known?` <small style="color:var(--mute)">第${hs(P[k],asc)}ハウス</small>`:""}</td></tr>`).join("");
 if(known)tb+=`<tr><td>ASC</td><td><span class="bg">${g(SG[Math.floor(asc/30)][1])} ${SG[Math.floor(asc/30)][0]}</span> ${pos(asc)}</td></tr><tr><td>MC</td><td><span class="bg">${g(SG[Math.floor(ANG.mc/30)][1])} ${SG[Math.floor(ANG.mc/30)][0]}</span> ${pos(ANG.mc)}</td></tr>`;
-const chartP=`<h2>ホロスコープ</h2><div class="card">${wbox(wheel(P,asc,asps.map(a=>[a[0],a[1],a[2]])),"natal",cap,"natal-"+dv.replace(/-/g,""))}</div><h2>天体の位置</h2><div class="card"><table>${tb}</table></div>`+ctaHtml("この配置の意味を、くわしく知りたい方へ","天体ごとの星座・ハウスの読み解きや、アスペクト（天体どうしの角度）の解釈は、鑑定書でお読みいただけます。");
+const hcard=known?`<h2>ハウスカスプ</h2><div class="card"><table>${HC.map((c,i)=>`<tr><td>第${i+1}ハウス${i==0?"（ASC）":i==9?"（MC）":""}</td><td><span class="bg">${g(SG[Math.floor(c/30)][1])} ${SG[Math.floor(c/30)][0]}</span> ${pos(c)}</td></tr>`).join("")}</table><p class="note" style="margin:8px 0 0">ハウス方式：${HSYS=="equal"?"イコール":"プラシダス"}</p></div>`:`<h2>ハウスカスプ</h2><div class="card"><p class="note" style="margin:0">出生時刻がわかると表示されます。</p></div>`,
+acard=asps.length?`<table>${asps.map(a=>`<tr><td>${g(PL[a[0]][1])} ${PL[a[0]][0]}　${g(a[3])}　${g(PL[a[1]][1])} ${PL[a[1]][0]}</td><td>${a[4]}　<small style="color:var(--mute)">オーブ ${dm(a[5])}${a[6]?"（月は参考値）":""}</small></td></tr>`).join("")}</table>`:`<p class="note" style="margin:0">目立つアスペクトはありません。</p>`;
+const chartP=`<h2>ホロスコープ</h2><div class="card">${wbox(wheel(P,asc,asps.map(a=>[a[0],a[1],a[2]])),"natal",cap,"natal-"+dv.replace(/-/g,""))}</div><h2>天体の位置</h2><div class="card"><table>${tb}</table></div>${hcard}<h2>アスペクト</h2><div class="card">${acard}</div><div class="card" style="margin-top:12px"><p style="margin:0 0 8px;font-size:13.5px"><b>星の位置・ハウスカスプ・アスペクトを保存・共有</b><br>文章（LINEやメモ向け）、CSV（表計算向け）、共有メニューで持ち出せます。</p><div class="row"><button type="button" class="sub" data-ex="copy">文章としてコピー</button><button type="button" class="sub" data-ex="csv">CSVで保存</button><button type="button" class="sub" data-ex="share">共有する</button></div><p class="note" id="exmsg" role="status" style="margin:6px 0 0"></p></div>`+ctaHtml("この配置の意味を、くわしく知りたい方へ","天体ごとの星座・ハウスの読み解きや、アスペクト（天体どうしの角度）の解釈は、鑑定書でお読みいただけます。");
 const todayP=today(P,0)+ctaHtml("今日の先にある、この1年の流れは？","重要な時期とそのヒントを、12か月のカレンダーにまとめた鑑定書もあります。");
 const panes={read:rd,chart:chartP,today:todayP};
 const pane=(id,html)=>`<section class="pane" data-pane="${id}">${html}</section>`;
@@ -356,6 +358,27 @@ $("out").innerHTML=who+TABS.map(([id])=>pane(id,panes[id])).join("")+`<p class="
 const showTab=id=>{document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===id))};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);if($("out").getBoundingClientRect().top<0)$("out").scrollIntoView({behavior:"smooth"})});
 showTab(cur);$("out").style.display="block";if(!ns){showForm(false);$("out").scrollIntoView({behavior:"smooth"})}}
+// ===== 星の位置・ハウスカスプ・アスペクトの保存／共有 =====
+function chartRows(){const{P,asc,asps,cap,known}=NAT,hsn=known?(HSYS=="equal"?"イコール":"プラシダス"):"ハウスなし（出生時刻不明）",
+pl=Object.keys(P).map(k=>[PL[k][0],SG[Math.floor(P[k]/30)][0],dm(P[k]%30),known?"第"+houseOf(P[k],HC)+"ハウス":"",RT[k]?"逆行":""]);
+if(known)pl.push(["ASC",SG[Math.floor(asc/30)][0],dm(asc%30),"",""],["MC",SG[Math.floor(ANG.mc/30)][0],dm(ANG.mc%30),"",""]);
+const cusps=known?HC.map((c,i)=>["第"+(i+1)+"ハウス"+(i==0?"（ASC）":i==9?"（MC）":""),SG[Math.floor(c/30)][0],dm(c%30)]):[],
+as=asps.map(a=>[PL[a[0]][0],a[3]+" "+a[4],PL[a[1]][0],dm(a[5]),a[6]?"月は時刻不明のため参考値":""]);return{cap,hsn,pl,cusps,as}}
+function chartText(){const r=chartRows(),L=["星読み｜"+r.cap,"ハウス："+r.hsn,"","【天体の位置】"];
+r.pl.forEach(x=>L.push(x[0]+"　"+x[1]+" "+x[2]+(x[3]?"　"+x[3]:"")+(x[4]?"　"+x[4]:"")));
+if(r.cusps.length){L.push("","【ハウスカスプ】");r.cusps.forEach(x=>L.push(x[0]+"　"+x[1]+" "+x[2]))}
+L.push("","【アスペクト】");r.as.length?r.as.forEach(x=>L.push(x[0]+" "+x[1]+" "+x[2]+"　オーブ "+x[3]+(x[4]?"（"+x[4]+"）":""))):L.push("目立つアスペクトはありません");return L.join("\n")}
+function chartCsv(){const q=v=>{v=String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},r=chartRows(),o=[];
+o.push(["星読み",r.cap],["ハウスシステム",r.hsn],[],["天体の位置"],["天体","星座","度数","ハウス","逆行"]);r.pl.forEach(x=>o.push(x));
+if(r.cusps.length){o.push([],["ハウスカスプ"],["ハウス","星座","度数"]);r.cusps.forEach(x=>o.push(x))}
+o.push([],["アスペクト"],["天体1","アスペクト","天体2","オーブ","備考"]);r.as.forEach(x=>o.push(x));return"\uFEFF"+o.map(x=>x.map(q).join(",")).join("\r\n")}
+async function deliverFile(file,say,title){try{if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});say("共有メニューから保存しました。");return}}catch(e){if(e&&e.name=="AbortError")return}
+const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say(`${file.name} を保存しました。ダウンロード先を確認してください。`)}
+$("out").addEventListener("click",async e=>{const b=e.target.closest("button[data-ex]");if(!b||!NAT)return;const say=t=>{const m=$("exmsg");if(m)m.textContent=t},ex=b.dataset.ex;
+if(ex=="csv"){const d=($("d").value||"chart").replace(/-/g,"");await deliverFile(new File([chartCsv()],`hoshiyomi-chart-${d}.csv`,{type:"text/csv;charset=utf-8"}),say,"星読みの星の位置とアスペクト");return}
+const t=chartText();
+if(ex=="share"&&navigator.share){try{await navigator.share({title:"星読み｜星の位置とアスペクト",text:t});say("共有しました。")}catch(err){if(!err||err.name!="AbortError")say("共有できませんでした。「文章としてコピー」をお試しください。")}return}
+const ok=await copyText(t);say(ok?(ex=="share"?"この端末は共有メニューに対応していないため、コピーしました。LINEやメモに貼り付けられます。":"コピーしました。メモやLINEなどに貼り付けられます。"):"コピーできませんでした。CSV保存をお試しください。")});
 function copyToday(b){const c=b.closest(".card"),h=c.previousElementSibling?.textContent||"",t=(h+"\n"+(c.innerText??c.textContent)).replace(/(今日|明日)の運勢をコピー/,"").trim();copyText(t).then(ok=>{b.textContent=ok?"コピーしました":"コピーできませんでした"})}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}ta.remove();return ok}}
 const showForm=on=>{$("f").style.display=on?"":"none";$("bar").classList.toggle("on",!on)};
