@@ -107,6 +107,7 @@ body:not(.oth) label:has(#tz),body:not(.oth) label:has(#lat),body:not(.oth) labe
 </form>
 <div id="bar" class="row"><button type="button" class="sub" id="ed">入力を編集</button></div>
 <div id="out"></div>
+<div class="card" id="inv" style="margin-top:12px"><p style="margin:0 0 8px;font-size:13.5px"><b>星読みを友だちに教える</b><br>LINEやXで、アプリの紹介文とURLを送れます。</p><div class="row"><button type="button" class="sub" id="appShare">友だちに教える</button><button type="button" class="sub" id="appCopy">URLをコピー</button></div><p class="note" id="invmsg" role="status" style="margin:6px 0 0"></p></div>
 <p class="note">天体の位置は、VSOP87D／ELP2000-82（月）を短縮したアルゴリズムで計算し、光行時・光行差・章動・ΔT補正を反映しています。検証では、惑星の黄経の誤差は1900〜2099年の範囲で約10秒角未満、月は約1分角未満でした。出生地を都道府県で選んだ場合は、県庁所在地の座標で計算しています。ノードは平均ノードです。<span class="nk">ハウス・ASC・MCは出生時刻と出生地の正確さに左右されます。</span><span class="nu">出生時刻が不明のため正午（12:00）で計算しており、太陽などの度数やオーブに最大約0.5°の差が出ることがあります。</span>占いは楽しみとしてご活用ください。<br>星読み 無料版</p>
 </main>
 <script>
@@ -265,7 +266,7 @@ L.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));return{T,L,sc,dt,ms:Math.floor(T.mo
 function today(P,off=0){const{T,L,s,ms,dt}=todayCalc(P,off),dn=off?"明日":"今日",so=Math.round(s.o),sl=Math.round(s.l),sw=Math.round(s.w);RCTX.jd=dt.getTime()/864e5+2440587.5;let cmp="";
 if(off){const a=todayCalc(P,0),x=so,y=Math.round(a.s.o);
 cmp=`<p style="margin:0 0 8px;font-size:13.5px"><b>今日との比較：</b>${x>y?"今日より運気が上向きです。":x<y?"今日より控えめな日です。無理をせず、余裕を持って過ごしましょう。":"今日と同じくらいの運気です。"}${a.ms!=ms?`月は今日の${SG[a.ms][0]}から、明日は${SG[ms][0]}へ移ります。`:`月は引き続き${SG[ms][0]}にあります。`}<br><small style="color:var(--mute)">明日の正午の星の位置で計算しています。</small></p>`}
-return`<h2>${dn}の運勢（${dt.toLocaleDateString("ja-JP",{month:"long",day:"numeric"})}）</h2><div class="card"><p style="margin:0 0 8px"><b>${dn}の月は${g(SG[ms][1])}${SG[ms][0]}。</b>${TM[ms]}</p>${cmp}<p class="pd" style="margin:0 0 8px;font-size:13.5px"><b>なぜこの結果？</b><br>${dn}の月（${SG[ms][0]}）→ 出生の月（${SG[Math.floor(P.moon/30)][0]}）との関係：${rel(ms,Math.floor(P.moon/30))}。${digHold("moon",P)?"（出生時刻が不明のため、月の星座は前後する可能性があります）":""}${NAT&&!NAT.known?"（★の計算には出生の月を使っていません）":""}${HC?`<br>→ ${dn}の月は出生図の第${houseOf(T.moon,HC)}ハウス（${HK[houseOf(T.moon,HC)-1]}）を通過中で、この分野を意識しやすい日です。`:""}<br>→ ★は、${dn}の天体と出生図の天体が作る角度（調和的な角度は＋、緊張の角度は−）の合計を、あなた自身のふだんの水準と比べて決めています（★3がふだんどおり）。影響の大きい角度は下の「注目の星の動き」に載せています。</p><table><tr><td>総合</td><td>${starsStr(so)}</td></tr><tr><td>恋愛</td><td>${starsStr(sl)}</td></tr><tr><td>仕事</td><td>${starsStr(sw)}</td></tr></table>${advice(so,sl,sw,off?1:0,cz(L,-1),cz(L,1))}<p style="margin:10px 0 0;font-size:13.5px"><b>注目の星の動き</b><br>${keyAsp(L).map(([w,t,n,z],ki)=>`${g(PL[t][1])}${z[2]}${g(PL[n][1])} ${dn}の${PL[t][0]}と出生の${PL[n][0]}：${tpick(t,w>0?0:1,ki+2*(off?1:0),t=="venus"&&vRet({t}))}`).join("<br>")||"大きな星の動きはない穏やかな日です。"}</p><button type="button" class="sub" style="margin-top:12px;font-size:14px;padding:8px" onclick="copyToday(this)">${dn}の運勢をコピー</button></div>`}
+return`<h2>${dn}の運勢（${dt.toLocaleDateString("ja-JP",{month:"long",day:"numeric"})}）</h2><div class="card"><p style="margin:0 0 8px"><b>${dn}の月は${g(SG[ms][1])}${SG[ms][0]}。</b>${TM[ms]}</p>${cmp}<p class="pd" style="margin:0 0 8px;font-size:13.5px"><b>なぜこの結果？</b><br>${dn}の月（${SG[ms][0]}）→ 出生の月（${SG[Math.floor(P.moon/30)][0]}）との関係：${rel(ms,Math.floor(P.moon/30))}。${digHold("moon",P)?"（出生時刻が不明のため、月の星座は前後する可能性があります）":""}${NAT&&!NAT.known?"（★の計算には出生の月を使っていません）":""}${HC?`<br>→ ${dn}の月は出生図の第${houseOf(T.moon,HC)}ハウス（${HK[houseOf(T.moon,HC)-1]}）を通過中で、この分野を意識しやすい日です。`:""}<br>→ ★は、${dn}の天体と出生図の天体が作る角度（調和的な角度は＋、緊張の角度は−）の合計を、あなた自身のふだんの水準と比べて決めています（★3がふだんどおり）。影響の大きい角度は下の「注目の星の動き」に載せています。</p><table><tr><td>総合</td><td>${starsStr(so)}</td></tr><tr><td>恋愛</td><td>${starsStr(sl)}</td></tr><tr><td>仕事</td><td>${starsStr(sw)}</td></tr></table>${advice(so,sl,sw,off?1:0,cz(L,-1),cz(L,1))}<p style="margin:10px 0 0;font-size:13.5px"><b>注目の星の動き</b><br>${keyAsp(L).map(([w,t,n,z],ki)=>`${g(PL[t][1])}${z[2]}${g(PL[n][1])} ${dn}の${PL[t][0]}と出生の${PL[n][0]}：${tpick(t,w>0?0:1,ki+2*(off?1:0),t=="venus"&&vRet({t}))}`).join("<br>")||"大きな星の動きはない穏やかな日です。"}</p><div class="row" style="margin-top:12px"><button type="button" class="sub" style="font-size:14px;padding:8px" onclick="copyToday(this)">${dn}の運勢をコピー</button><button type="button" class="sub" style="font-size:14px;padding:8px" data-tm="img" data-dn="${dn}" data-date="${esc(dt.toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"short"}))}" data-msi="${ms}" data-so="${so}" data-sl="${sl}" data-sw="${sw}">${dn}の運勢を画像で共有</button></div></div><p class="note" id="tmsg" role="status" style="margin:6px 0 0"></p>`}
 
 const PF={sun:"自分らしさ・生き方",moon:"心・感情・安心感",mercury:"考え方・話し方",venus:"愛情・好み・美意識",mars:"行動力・情熱",jupiter:"成長・幸運",saturn:"責任・忍耐",uranus:"変化・独自性",neptune:"夢・直感",pluto:"変容・再生"};
 
@@ -340,10 +341,11 @@ for(const[a,o,sy,nm]of ASP)if(Math.abs(df-a)<=o){asps.push([ks[i],ks[j],a,sy,nm,
 const plc=CITY[+$("pl").value],place=plc&&plc[1]!=null?plc[0]:`緯度${lat}°・経度${lon}°`;
 const cap=($("nm").value.trim()||"出生図")+"　"+dv+(known?" "+$("t").value:"（時刻不明）")+"　"+place;
 NAT={P,asc,asps,cap,jd,lat,lon,known,dv,tz,pl:+$("pl").value,nm:$("nm").value.trim()};document.querySelectorAll(".nk").forEach(e=>e.hidden=!known);document.querySelectorAll(".nu").forEach(e=>e.hidden=!!known);
-const TABS=[["read","基本の読み解き"],["chart","ホロスコープ"],["today","今日の運勢"]],cur0=document.querySelector(".tab.on")?.dataset.tab,cur=TABS.some(t=>t[0]==cur0)?cur0:"read";
+const TABS=[["today","今日の運勢"],["read","基本の読み解き"],["chart","ホロスコープ"]],cur0=document.querySelector(".tab.on")?.dataset.tab,cur=TABS.some(t=>t[0]==cur0)?cur0:"today";
 const rdCard=(lb,k,tx,ex)=>`<div class="card" style="margin-bottom:12px"><p style="margin:0 0 6px"><b>${lb}　${g(SG[k][1])} ${SG[k][0]}</b></p><p style="margin:0">${tx}</p>${ex||""}</div>`;
 const edge=(known?"":tkHtml())+edgeHtml(P,known);
 let rd=`<h2>3つの柱</h2><p class="note" style="margin:0 0 10px">太陽・月・アセンダントは、その人らしさを形づくる基本の3点です。</p>`+(edge?`<div class="card" style="margin-bottom:12px">${edge}</div>`:"")+rdCard("太陽（本質・生き方）",sg("sun"),SUN[sg("sun")],!known?sunRowNote(P):"")+rdCard("月（心の安らぎ）",sg("moon"),MOON[sg("moon")],digHold("moon",P)?moonRowNote(P):"")+(known?rdCard("アセンダント（第一印象）",Math.floor(asc/30),ASC[Math.floor(asc/30)]):`<div class="card" style="margin-bottom:12px"><p style="margin:0"><b>アセンダント（第一印象）</b><br>出生時刻がわかると読めます。時刻がわかったら、もう一度入力してみてください。</p></div>`);
+rd+=`<div class="card" style="margin-bottom:12px"><p style="margin:0 0 8px;font-size:13.5px"><b>私の3つの柱を画像にして共有</b><br>名前や生年月日は入りません。「あなたの星座は何？」と友だちを誘えます。</p><button type="button" class="sub" style="font-size:14px;padding:8px" data-pl="1" data-sun="${sg("sun")}" data-moon="${sg("moon")}" data-asc="${known?Math.floor(asc/30):-1}" data-mh="${digHold("moon",P)?1:0}">画像で共有</button><p class="note" id="pmsg" role="status" style="margin:6px 0 0"></p></div>`;
 rd+=lockHtml()+ctaHtml("あなたの出生図を、1冊の鑑定書に","全天体の読み解き・恋愛・仕事・お金・人間関係・今後12か月の流れを、PDFでお届けします。");
 let tb=ks.map(k=>`<tr><td>${g(PL[k][1])} ${PL[k][0]}</td><td><span class="bg">${g(SG[sg(k)][1])} ${SG[sg(k)][0]}</span> ${pos(P[k])}${RT[k]?" ℞":""}${known?` <small style="color:var(--mute)">第${hs(P[k],asc)}ハウス</small>`:""}</td></tr>`).join("");
 if(known)tb+=`<tr><td>ASC</td><td><span class="bg">${g(SG[Math.floor(asc/30)][1])} ${SG[Math.floor(asc/30)][0]}</span> ${pos(asc)}</td></tr><tr><td>MC</td><td><span class="bg">${g(SG[Math.floor(ANG.mc/30)][1])} ${SG[Math.floor(ANG.mc/30)][0]}</span> ${pos(ANG.mc)}</td></tr>`;
@@ -372,14 +374,60 @@ function chartCsv(){const q=v=>{v=String(v);return/[",\n]/.test(v)?'"'+v.replace
 o.push(["星読み",r.cap],["ハウスシステム",r.hsn],[],["天体の位置"],["天体","星座","度数","ハウス","逆行"]);r.pl.forEach(x=>o.push(x));
 if(r.cusps.length){o.push([],["ハウスカスプ"],["ハウス","星座","度数"]);r.cusps.forEach(x=>o.push(x))}
 o.push([],["アスペクト"],["天体1","アスペクト","天体2","オーブ","備考"]);r.as.forEach(x=>o.push(x));return"\uFEFF"+o.map(x=>x.map(q).join(",")).join("\r\n")}
-async function deliverFile(file,say,title){try{if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});say("共有メニューから保存しました。");return}}catch(e){if(e&&e.name=="AbortError")return}
-const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say(`${file.name} を保存しました。ダウンロード先を確認してください。`)}
+async function deliverFile(file,say,title,text){try{if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share(text?{files:[file],title,text}:{files:[file],title});say(text?"共有メニューを開きました。投稿文にアプリのURLが入っています。":"共有メニューから保存しました。");return}}catch(e){if(e&&e.name=="AbortError")return}
+const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);const cp=text?await copyText(text):false;say(`${file.name} を保存しました。ダウンロード先を確認してください。`+(cp?"投稿用の文章（URL入り）もコピーしたので、画像と一緒に貼り付けて投稿できます。":""))}
 $("out").addEventListener("click",async e=>{const b=e.target.closest("button[data-ex]");if(!b||!NAT)return;const say=t=>{const m=$("exmsg");if(m)m.textContent=t},ex=b.dataset.ex;
 if(ex=="csv"){const d=($("d").value||"chart").replace(/-/g,"");await deliverFile(new File([chartCsv()],`hoshiyomi-chart-${d}.csv`,{type:"text/csv;charset=utf-8"}),say,"星読みの星の位置とアスペクト");return}
 const t=chartText();
 if(ex=="share"&&navigator.share){try{await navigator.share({title:"星読み｜星の位置とアスペクト",text:t});say("共有しました。")}catch(err){if(!err||err.name!="AbortError")say("共有できませんでした。「文章としてコピー」をお試しください。")}return}
 const ok=await copyText(t);say(ok?(ex=="share"?"この端末は共有メニューに対応していないため、コピーしました。LINEやメモに貼り付けられます。":"コピーしました。メモやLINEなどに貼り付けられます。"):"コピーできませんでした。CSV保存をお試しください。")});
-function copyToday(b){const c=b.closest(".card"),h=c.previousElementSibling?.textContent||"",t=(h+"\n"+(c.innerText??c.textContent)).replace(/(今日|明日)の運勢をコピー/,"").trim();copyText(t).then(ok=>{b.textContent=ok?"コピーしました":"コピーできませんでした"})}
+// ===== 画像カードの共有（名前・生年月日は画像に入れません）／アプリの紹介 =====
+const APP_URL="https://jianerzuozuomu3-png.github.io/hoshiyomi-free/",GOLD="#e9c776",
+APP_INVITE="生年月日から、太陽・月・アセンダントや今日の運勢がわかる無料アプリ「星読み」✨\nあなたの月星座は何？\n#星読み #占星術\n"+APP_URL,
+cardFam=()=>getComputedStyle(document.body).fontFamily||"sans-serif";
+function cardWrap(x,t,fs,mw){x.font=`${fs}px ${cardFam()}`;const o=[];let c="";for(const ch of t){if(c&&x.measureText(c+ch).width>mw&&!"。、」）！？".includes(ch)){o.push(c);c=ch}else c+=ch}if(c)o.push(c);return o}
+function cardTxt(x,draw,t,px,y,fs,col,al,bold){if(!draw)return;x.font=`${bold?"700 ":""}${fs}px ${cardFam()}`;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="alphabetic";x.fillText(t,px,y)}
+function cardStar(x,f,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}x.closePath();if(f){x.fillStyle=GOLD;x.fill()}else{x.strokeStyle="rgba(233,199,118,.5)";x.lineWidth=3;x.stroke()}}
+function paintCard(layout,W=1080){const mc=document.createElement("canvas").getContext("2d"),H=layout(mc,false),cv=document.createElement("canvas");cv.width=W;cv.height=H;
+const x=cv.getContext("2d"),g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,"#1c2040");g.addColorStop(1,"#3b2f66");x.fillStyle=g;x.fillRect(0,0,W,H);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${.15+rnd()*.45})`;x.beginPath();x.arc(rnd()*W,rnd()*H,.8+rnd()*2,0,7);x.fill()}
+layout(x,true);return cv}
+function cardSend(cv,say,fname,title,text){say("画像を作っています…");cv.toBlob(async bl=>{if(!bl){say("画像を作れませんでした。");return}await deliverFile(new File([bl],fname,{type:"image/png"}),say,title,text)},"image/png")}
+async function todayImage(b){const say=t=>{const m=$("tmsg");if(m)m.textContent=t},d=b.dataset,card=b.closest(".card");
+try{const so=+d.so,sl=+d.sl,sw=+d.sw,ms=+d.msi,dn=d.dn||"今日",tmp=document.createElement("div"),
+ad=[...card.querySelectorAll("p")].find(p=>p.textContent.startsWith("傾向とアドバイス")),
+ps=ad?ad.innerHTML.split(/<br\s*\/?>/i).map(x=>{tmp.innerHTML=x;return tmp.textContent.trim()}).filter(Boolean).slice(1):[],
+li=ps.findIndex(x=>x.startsWith("恋愛：")),wi=ps.findIndex(x=>x.startsWith("仕事：")),
+txt=[ps.slice(0,li<0?ps.length:li).join(""),li<0?"":ps[li].slice(3),wi<0?"":ps[wi].slice(3)],W=1080,pad=84,
+rows=[["総合",so,txt[0]],["恋愛",sl,txt[1]],["仕事",sw,txt[2]]];
+const cv=paintCard((x,draw)=>{let y=130;cardTxt(x,draw,"✦ 星読み",pad,y,34,GOLD);y+=105;cardTxt(x,draw,d.date||"",pad,y,84,"#ffffff",null,true);y+=82;
+cardTxt(x,draw,`${dn}の月は${SG[ms][0]}`,pad,y,46,GOLD,null,true);y+=30;
+for(const l of cardWrap(x,TM[ms],38,W-pad*2)){y+=58;cardTxt(x,draw,l,pad,y,38,"#dfe3ff")}
+y+=56;if(draw){x.fillStyle="rgba(233,199,118,.35)";x.fillRect(pad,y,W-pad*2,2)}y+=30;
+for(const[lb,n,t]of rows){y+=64;cardTxt(x,draw,lb,pad,y,46,"#ffffff",null,true);if(draw)for(let i=0;i<5;i++)cardStar(x,i<n,W-pad-26-(4-i)*62,y-16,26);
+for(const l of cardWrap(x,t,34,W-pad*2)){y+=52;cardTxt(x,draw,l,pad,y,34,"#dfe3ff")}y+=34}
+y+=30;cardTxt(x,draw,"星読み 無料版",W/2,y,30,"rgba(255,255,255,.6)","center");return y+70}),
+f=(d.date||"today").replace(/\D+/g,"");
+cardSend(cv,say,`hoshiyomi-${dn=="明日"?"tomorrow":"today"}-${f}.png`,"星読み｜"+dn+"の運勢",`${dn}の運勢｜${d.date}\n総合★${so}　恋愛★${sl}　仕事★${sw}\n\n無料の星読みアプリ #星読み #占星術\n${APP_URL}`)}catch(e){say("画像を作れませんでした。")}}
+// 太陽・月・アセンダントのカード（時刻不明のときはアセンダントなし）
+async function pillarsImage(b){const say=t=>{const m=$("pmsg");if(m)m.textContent=t},d=b.dataset;
+try{const su=+d.sun,mo=+d.moon,as=+d.asc,W=1080,pad=84,
+items=[["太陽",su,SUN[su]],["月",mo,MOON[mo]+(d.mh=="1"?"（出生時刻が不明のため、月の星座は前後する可能性があります）":"")]];if(as>=0)items.push(["アセンダント",as,ASC[as]]);
+const cv=paintCard((x,draw)=>{let y=130;cardTxt(x,draw,"✦ 星読み",pad,y,34,GOLD);y+=100;cardTxt(x,draw,"私の3つの柱",pad,y,76,"#ffffff",null,true);y+=58;
+cardTxt(x,draw,"太陽・月・アセンダント",pad,y,36,GOLD);y+=20;
+for(const[lb,k,t]of items){y+=34;if(draw){x.fillStyle="rgba(233,199,118,.35)";x.fillRect(pad,y,W-pad*2,2)}y+=62;cardTxt(x,draw,lb,pad,y,36,GOLD);y+=84;cardTxt(x,draw,SG[k][0],pad,y,84,"#ffffff",null,true);
+for(const l of cardWrap(x,t,34,W-pad*2).slice(0,4)){y+=52;cardTxt(x,draw,l,pad,y,34,"#dfe3ff")}y+=14}
+if(as<0){y+=44;for(const l of cardWrap(x,"アセンダントは出生時刻がわかると読めます。",30,W-pad*2)){y+=46;cardTxt(x,draw,l,pad,y,30,"rgba(255,255,255,.6)")}}
+y+=70;cardTxt(x,draw,"星読み 無料版",W/2,y,30,"rgba(255,255,255,.6)","center");return y+70}),
+sg3=items.map(i=>`${i[0]}は${SG[i[1]][0]}`).join("、");
+cardSend(cv,say,"hoshiyomi-3pillars.png","星読み｜私の3つの柱",`私の${sg3}でした🌙\nあなたの3つの星座は何？生年月日から無料で調べられます。\n#星読み #占星術\n${APP_URL}`)}catch(e){say("画像を作れませんでした。")}}
+$("out").addEventListener("click",e=>{const b=e.target.closest("button[data-tm],button[data-pl]");if(!b)return;b.dataset.tm?todayImage(b):pillarsImage(b)});
+// アプリの紹介（URLのコピー・共有）
+$("appShare").onclick=async()=>{const say=t=>$("invmsg").textContent=t;
+if(navigator.share){try{await navigator.share({title:"星読み 無料版",text:APP_INVITE});say("共有メニューを開きました。")}catch(e){if(!e||e.name!="AbortError")say("共有できませんでした。「URLをコピー」をお試しください。")}return}
+say(await copyText(APP_INVITE)?"この端末は共有メニューに対応していないため、紹介文とURLをコピーしました。":"コピーできませんでした。")};
+$("appCopy").onclick=async()=>$("invmsg").textContent=await copyText(APP_URL)?"URLをコピーしました。":"コピーできませんでした。";
+function copyToday(b){const c=b.closest(".card"),h=c.previousElementSibling?.textContent||"",t=(h+"\n"+(c.innerText??c.textContent)).replace(/(今日|明日)の運勢(をコピー|を画像で共有)/g,"").trim();copyText(t).then(ok=>{b.textContent=ok?"コピーしました":"コピーできませんでした"})}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}ta.remove();return ok}}
 const showForm=on=>{$("f").style.display=on?"":"none";$("bar").classList.toggle("on",!on)};
 // プロフィール保存（LocalStorage。壊れたデータは無視）
